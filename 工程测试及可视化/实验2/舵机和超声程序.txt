@@ -1,0 +1,35 @@
+#include <DFRobot_Servo.h>      //导入舵机库
+#include <DFRobot_URM10.h>    //导入超声波传感器库
+volatile float mind_n_currentangle, mind_n_reversesign;
+//mind_n_currentangle变量用于记录舵机转角；mind_n_reversesign变量用于舵机转向标记
+Servo         servo_12;          // 创建舵机对象
+DFRobot_URM10 urm10;   // 创建超声波传感器对象
+// 主程序开始
+void setup() {
+	servo_12.attach(12);            // 定义舵机信号引脚接线端口
+	mind_n_currentangle = 0;   // 舵机转角初始值为0
+	mind_n_reversesign = 0;     // 舵机转向标记为0
+	Serial.begin(115200);         // 串口通讯波特率为115200
+	servo_12.angle(abs(0));     // 舵机转到起始位置
+}
+ //循环程序
+void loop() {
+	if ((mind_n_reversesign==0)) {              // 如果舵机转向标记为0
+		mind_n_currentangle += 5;       // 舵机转角加一个指定的值
+		if ((mind_n_currentangle>=180)) {         // 如果舵机转角大于等于180°
+			mind_n_currentangle = 180;         // 设置舵机转角等于180°      
+			mind_n_reversesign = 1;             // 设置舵机转向标记为1 
+		}
+	}
+	else {                                                   // 如果舵机转向标记不为0
+		mind_n_currentangle -= 5;       // 舵机转角减一个指定的值
+		if ((mind_n_currentangle<=0)) {         // 如果舵机转角小于等于0°
+			mind_n_currentangle = 0;        // 设置舵机转角等于0° 
+			mind_n_reversesign = 0;        // 设置舵机转向标记为0 
+		}
+	}
+	servo_12.angle(abs(mind_n_currentangle));          // 转动舵机，即当前舵机转角生效
+	Serial.println((String("dis") + String((urm10.getDistanceCM(A0, A1)))));   // 带dis标识串口输出超声探测的距离值
+	Serial.println((String("ang") + String(mind_n_currentangle)));                  // 带ang标识串口输出舵机转角
+	delay(200);     // 延时0.2秒
+}

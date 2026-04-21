@@ -1,0 +1,9 @@
+// 主程序开始,只执行一次
+void setup() {
+	Serial.begin(115200);      //设置波特率，值尽量大
+}
+// 程序循环，一直运行
+void loop() {
+	Serial.println(analogRead(A4)); //串口输出数据，它读自模拟端口A4
+	delay(1);  //延时1毫秒，
+}
